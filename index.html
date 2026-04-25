@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agora — Community Forum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   AGORA COMMUNITY FORUM — Warm Editorial Aesthetic
+   Palette: Parchment · Charcoal · Amber · Dusty Sage
+============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --parchment:   #F5EFE0;
+  --parchment2:  #EDE4CE;
+  --cream:       #FAF7F0;
+  --charcoal:    #1C1917;
+  --charcoal2:   #292524;
+  --charcoal3:   #44403C;
+  --charcoal4:   #78716C;
+  --amber:       #D97706;
+  --amber-light: #F59E0B;
+  --amber-pale:  #FEF3C7;
+  --sage:        #6B7C6A;
+  --sage-light:  #D4DFD3;
+  --rust:        #C2410C;
+  --sand:        #A8956B;
+
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans:  'DM Sans', system-ui, sans-serif;
+  --font-mono:  'Fira Code', monospace;
+
+  --shadow-sm: 0 1px 4px rgba(28,25,23,0.08);
+  --shadow-md: 0 4px 16px rgba(28,25,23,0.10);
+  --shadow-lg: 0 12px 40px rgba(28,25,23,0.14);
+
+  --radius:    12px;
+  --transition: 0.22s cubic-bezier(.4,0,.2,1);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--cream);
+  color: var(--charcoal);
+  min-height: 100vh;
+  line-height: 1.6;
+  font-size: 15px;
+  overflow-x: hidden;
+}
+
+/* ─── NOISE TEXTURE OVERLAY ─── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: .5;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--parchment); }
+::-webkit-scrollbar-thumb { background: var(--sand); border-radius: 99px; }
+
+/* ============================================================
+   LAYOUT
+============================================================ */
+#app { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ─── TOP NAV ─── */
+.nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(245,239,224,.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--parchment2);
+  padding: 0 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px;
+  box-shadow: var(--shadow-sm);
+}
+
+.nav-brand {
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer; text-decoration: none;
+}
+.nav-brand-icon {
+  width: 36px; height: 36px;
+  background: var(--charcoal);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-serif);
+  color: var(--amber-light);
+  font-size: 18px; font-weight: 900;
+}
+.nav-brand-name {
+  font-family: var(--font-serif);
+  font-size: 22px; font-weight: 700;
+  color: var(--charcoal);
+  letter-spacing: -.5px;
+}
+.nav-brand-tagline {
+  font-size: 11px; color: var(--charcoal4); letter-spacing: .08em; text-transform: uppercase;
+}
+
+.nav-center {
+  flex: 1; max-width: 380px; margin: 0 2rem;
+}
+.search-wrap {
+  position: relative;
+}
+.search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--charcoal4); pointer-events: none; }
+.search-input {
+  width: 100%;
+  background: var(--cream);
+  border: 1px solid var(--parchment2);
+  border-radius: 99px;
+  padding: 8px 16px 8px 36px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  color: var(--charcoal);
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.search-input:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(217,119,6,.12); }
+.search-input::placeholder { color: var(--charcoal4); }
+
+.nav-right { display: flex; align-items: center; gap: 12px; }
+
+.btn {
+  font-family: var(--font-sans);
+  font-size: 13.5px; font-weight: 500;
+  border: none; cursor: pointer;
+  border-radius: 8px;
+  padding: 8px 18px;
+  transition: all var(--transition);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-ghost {
+  background: transparent; color: var(--charcoal3);
+}
+.btn-ghost:hover { background: var(--parchment); color: var(--charcoal); }
+
+.btn-primary {
+  background: var(--charcoal);
+  color: var(--parchment);
+}
+.btn-primary:hover { background: var(--charcoal2); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+
+.btn-amber {
+  background: var(--amber);
+  color: #fff;
+}
+.btn-amber:hover { background: var(--amber-light); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(217,119,6,.3); }
+
+.btn-outline {
+  background: transparent;
+  border: 1.5px solid var(--parchment2);
+  color: var(--charcoal3);
+}
+.btn-outline:hover { border-color: var(--amber); color: var(--amber); }
+
+/* Avatar */
+.avatar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: var(--charcoal);
+  color: var(--amber-light);
+  font-family: var(--font-serif);
+  font-weight: 700; font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  border: 2px solid var(--parchment2);
+  transition: border-color var(--transition);
+  flex-shrink: 0;
+}
+.avatar:hover { border-color: var(--amber); }
+.avatar.lg { width: 56px; height: 56px; font-size: 22px; }
+.avatar.xl { width: 80px; height: 80px; font-size: 32px; }
+
+/* ─── MAIN LAYOUT ─── */
+.main-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 220px 1fr 280px;
+  gap: 0;
+  max-width: 1280px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 0 1.5rem;
+}
+
+/* ─── LEFT SIDEBAR ─── */
+.sidebar-left {
+  padding: 2rem 1.5rem 2rem 0;
+  position: sticky;
+  top: 64px;
+  height: calc(100vh - 64px);
+  overflow-y: auto;
+}
+
+.sidebar-section-title {
+  font-size: 10px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .12em; color: var(--charcoal4);
+  margin-bottom: 10px; padding-left: 4px;
+}
+
+.nav-menu { list-style: none; margin-bottom: 2rem; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px; font-weight: 500; color: var(--charcoal3);
+  transition: all var(--transition);
+  margin-bottom: 2px;
+}
+.nav-item:hover { background: var(--parchment); color: var(--charcoal); }
+.nav-item.active { background: var(--charcoal); color: var(--parchment); }
+.nav-item.active svg { color: var(--amber-light); }
+.nav-item svg { flex-shrink: 0; }
+
+.category-pill {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px; color: var(--charcoal3);
+  transition: all var(--transition);
+  margin-bottom: 2px;
+}
+.category-pill:hover { background: var(--parchment); color: var(--charcoal); }
+.category-pill.active { background: var(--amber-pale); color: var(--amber); font-weight: 600; }
+.category-count {
+  font-size: 11px; background: var(--parchment2);
+  padding: 1px 7px; border-radius: 99px; color: var(--charcoal4);
+}
+.category-pill.active .category-count { background: var(--amber); color: #fff; }
+
+/* ─── CENTER FEED ─── */
+.feed { padding: 2rem 2rem; }
+
+.feed-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+.feed-title {
+  font-family: var(--font-serif);
+  font-size: 26px; font-weight: 700; color: var(--charcoal);
+  letter-spacing: -.5px;
+}
+.feed-subtitle { font-size: 13px; color: var(--charcoal4); margin-top: 2px; }
+
+.sort-tabs {
+  display: flex; gap: 4px;
+  background: var(--parchment);
+  border-radius: 8px;
+  padding: 3px;
+}
+.sort-tab {
+  padding: 5px 14px;
+  border-radius: 6px;
+  font-size: 12.5px; font-weight: 500;
+  cursor: pointer; border: none;
+  background: transparent; color: var(--charcoal4);
+  transition: all var(--transition);
+  font-family: var(--font-sans);
+}
+.sort-tab.active { background: #fff; color: var(--charcoal); box-shadow: var(--shadow-sm); }
+
+/* ─── THREAD CARD ─── */
+.thread-card {
+  background: #fff;
+  border: 1px solid var(--parchment2);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.thread-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: transparent;
+  transition: background var(--transition);
+}
+.thread-card:hover {
+  border-color: var(--amber);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+.thread-card:hover::before { background: var(--amber); }
+
+.thread-meta-top {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 10px;
+}
+.thread-author { display: flex; align-items: center; gap: 8px; }
+.thread-author-name { font-size: 13px; font-weight: 600; color: var(--charcoal); }
+.thread-author-time { font-size: 12px; color: var(--charcoal4); }
+.thread-category-badge {
+  margin-left: auto;
+  font-size: 11px; font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 99px;
+  letter-spacing: .04em;
+}
+
+.badge-Technology { background: #DBEAFE; color: #1D4ED8; }
+.badge-Life       { background: #D1FAE5; color: #065F46; }
+.badge-Career     { background: #FEE2E2; color: #991B1B; }
+.badge-General    { background: var(--parchment2); color: var(--charcoal3); }
+.badge-Science    { background: #EDE9FE; color: #5B21B6; }
+.badge-Culture    { background: #FCE7F3; color: #9D174D; }
+
+.thread-title {
+  font-family: var(--font-serif);
+  font-size: 19px; font-weight: 700;
+  color: var(--charcoal);
+  line-height: 1.35;
+  margin-bottom: 8px;
+  letter-spacing: -.2px;
+}
+.thread-excerpt {
+  font-size: 14px; color: var(--charcoal4);
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.thread-footer {
+  display: flex; align-items: center; gap: 16px;
+}
+.thread-stat {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 12.5px; color: var(--charcoal4); font-weight: 500;
+}
+.thread-stat svg { color: var(--charcoal4); }
+
+.upvote-btn {
+  display: flex; align-items: center; gap: 5px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  border: 1.5px solid var(--parchment2);
+  background: transparent;
+  font-size: 12.5px; font-weight: 600; color: var(--charcoal3);
+  cursor: pointer; font-family: var(--font-sans);
+  transition: all var(--transition);
+}
+.upvote-btn:hover { border-color: var(--amber); color: var(--amber); }
+.upvote-btn.upvoted { background: var(--amber-pale); border-color: var(--amber); color: var(--amber); }
+
+/* ─── RIGHT SIDEBAR ─── */
+.sidebar-right {
+  padding: 2rem 0 2rem 1.5rem;
+  position: sticky;
+  top: 64px;
+  height: calc(100vh - 64px);
+  overflow-y: auto;
+}
+
+.widget {
+  background: #fff;
+  border: 1px solid var(--parchment2);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.widget-title {
+  font-family: var(--font-serif);
+  font-size: 15px; font-weight: 700;
+  color: var(--charcoal);
+  margin-bottom: 1rem;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--parchment2);
+}
+
+.trending-thread {
+  display: flex; gap: 10px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 8px;
+  transition: background var(--transition);
+}
+.trending-thread:hover { background: var(--parchment); }
+.trending-num {
+  font-family: var(--font-serif);
+  font-size: 22px; font-weight: 900;
+  color: var(--parchment2);
+  line-height: 1;
+  min-width: 28px;
+  text-align: center;
+}
+.trending-title {
+  font-size: 13px; font-weight: 600; color: var(--charcoal); line-height: 1.4;
+}
+.trending-meta { font-size: 11px; color: var(--charcoal4); margin-top: 3px; }
+
+.stat-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--parchment2);
+  font-size: 13px;
+}
+.stat-row:last-child { border-bottom: none; }
+.stat-label { color: var(--charcoal4); }
+.stat-value { font-weight: 700; color: var(--charcoal); font-family: var(--font-mono); font-size: 14px; }
+
+/* ─── PAGE VIEWS (SCREENS) ─── */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ─── THREAD DETAIL ─── */
+.thread-detail-wrap { max-width: 760px; margin: 0 auto; }
+
+.detail-back {
+  display: flex; align-items: center; gap: 6px;
+  color: var(--charcoal4); font-size: 13px; font-weight: 500;
+  cursor: pointer; margin-bottom: 1.5rem;
+  width: fit-content;
+  transition: color var(--transition);
+}
+.detail-back:hover { color: var(--charcoal); }
+
+.detail-header {
+  background: #fff;
+  border: 1px solid var(--parchment2);
+  border-radius: var(--radius);
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.detail-header::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle at top right, var(--amber-pale) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.detail-category-badge { display: inline-block; margin-bottom: 14px; }
+.detail-title {
+  font-family: var(--font-serif);
+  font-size: 30px; font-weight: 900;
+  color: var(--charcoal);
+  line-height: 1.25;
+  letter-spacing: -.5px;
+  margin-bottom: 1rem;
+}
+.detail-meta {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 1.5rem;
+}
+.detail-content {
+  font-size: 15.5px; color: var(--charcoal3);
+  line-height: 1.8;
+  margin-bottom: 1.5rem;
+}
+.detail-actions {
+  display: flex; align-items: center; gap: 12px;
+  padding-top: 1rem;
+  border-top: 1px solid var(--parchment2);
+}
+
+/* ─── REPLIES ─── */
+.replies-section { }
+.replies-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.replies-title {
+  font-family: var(--font-serif);
+  font-size: 18px; font-weight: 700;
+}
+
+.reply-card {
+  background: #fff;
+  border: 1px solid var(--parchment2);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: .75rem;
+  transition: border-color var(--transition);
+}
+.reply-card:hover { border-color: var(--sage-light); }
+.reply-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.reply-author { display: flex; align-items: center; gap: 8px; }
+.reply-content { font-size: 14.5px; color: var(--charcoal3); line-height: 1.7; }
+
+/* ─── REPLY FORM ─── */
+.reply-form-wrap {
+  background: #fff;
+  border: 1px solid var(--parchment2);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.reply-form-title { font-size: 14px; font-weight: 600; color: var(--charcoal); margin-bottom: 10px; }
+.reply-textarea {
+  width: 100%; min-height: 90px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--parchment2);
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 14px; color: var(--charcoal);
+  resize: vertical; outline: none;
+  background: var(--cream);
+  transition: border-color var(--transition);
+}
+.reply-textarea:focus { border-color: var(--amber); }
+.reply-textarea::placeholder { color: var(--charcoal4); }
+.reply-form-footer { display: flex; justify-content: flex-end; margin-top: 10px; }
+
+/* ─── MODAL (Auth) ─── */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(28,25,23,.5);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--cream);
+  border-radius: 16px;
+  padding: 2.5rem;
+  width: 100%; max-width: 440px;
+  box-shadow: var(--shadow-lg);
+  animation: modalIn .25s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes modalIn { from { opacity:0; transform: scale(.94) translateY(16px); } }
+
+.modal-brand {
+  text-align: center; margin-bottom: 1.75rem;
+}
+.modal-logo {
+  width: 52px; height: 52px;
+  background: var(--charcoal);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-serif); font-size: 24px; font-weight: 900;
+  color: var(--amber-light);
+  margin: 0 auto 12px;
+}
+.modal-title { font-family: var(--font-serif); font-size: 24px; font-weight: 700; }
+.modal-subtitle { font-size: 13px; color: var(--charcoal4); margin-top: 4px; }
+
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--charcoal3); margin-bottom: 6px; letter-spacing: .03em; }
+.form-input {
+  width: 100%;
+  background: #fff;
+  border: 1.5px solid var(--parchment2);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-family: var(--font-sans); font-size: 14px; color: var(--charcoal);
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.form-input:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(217,119,6,.12); }
+.form-input::placeholder { color: var(--charcoal4); }
+textarea.form-input { resize: vertical; min-height: 80px; }
+
+.form-switch {
+  text-align: center; margin-top: 1rem;
+  font-size: 13px; color: var(--charcoal4);
+}
+.form-switch a { color: var(--amber); text-decoration: none; font-weight: 600; cursor: pointer; }
+.form-switch a:hover { text-decoration: underline; }
+
+.error-msg {
+  background: #FEE2E2; color: #991B1B;
+  border-radius: 8px; padding: 8px 14px;
+  font-size: 13px; margin-bottom: 14px;
+  display: none;
+}
+.error-msg.show { display: block; }
+
+/* ─── NEW THREAD MODAL ─── */
+.modal-wide { max-width: 600px; }
+.modal-close {
+  position: absolute; top: 1.25rem; right: 1.25rem;
+  background: var(--parchment); border: none; cursor: pointer;
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--charcoal4); font-size: 18px;
+  transition: all var(--transition);
+}
+.modal-close:hover { background: var(--parchment2); color: var(--charcoal); }
+.modal-header { position: relative; margin-bottom: 1.5rem; }
+.modal-header-title { font-family: var(--font-serif); font-size: 22px; font-weight: 700; }
+
+.category-select {
+  width: 100%;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2378716C' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+  border: 1.5px solid var(--parchment2);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-family: var(--font-sans); font-size: 14px; color: var(--charcoal);
+  outline: none; appearance: none; cursor: pointer;
+  transition: border-color var(--transition);
+}
+.category-select:focus { border-color: var(--amber); }
+
+/* ─── PROFILE PAGE ─── */
+.profile-wrap { max-width: 800px; margin: 0 auto; }
+
+.profile-hero {
+  background: linear-gradient(135deg, var(--charcoal2) 0%, var(--charcoal) 100%);
+  border-radius: var(--radius);
+  padding: 2rem;
+  display: flex; align-items: center; gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  position: relative; overflow: hidden;
+}
+.profile-hero::before {
+  content: '';
+  position: absolute; top: -40px; right: -40px;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: rgba(245,158,11,.08);
+}
+.profile-hero::after {
+  content: '';
+  position: absolute; bottom: -60px; right: 80px;
+  width: 150px; height: 150px;
+  border-radius: 50%;
+  background: rgba(245,158,11,.05);
+}
+
+.profile-info { flex: 1; }
+.profile-name {
+  font-family: var(--font-serif);
+  font-size: 28px; font-weight: 700; color: #fff;
+  margin-bottom: 4px;
+}
+.profile-email { font-size: 13px; color: rgba(255,255,255,.5); margin-bottom: 8px; }
+.profile-bio { font-size: 14px; color: rgba(255,255,255,.7); line-height: 1.6; }
+
+.profile-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.profile-stat-card {
+  background: #fff;
+  border: 1px solid var(--parchment2);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  text-align: center;
+}
+.profile-stat-num {
+  font-family: var(--font-serif);
+  font-size: 36px; font-weight: 900;
+  color: var(--charcoal);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.profile-stat-label { font-size: 12px; color: var(--charcoal4); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+
+.profile-threads-title {
+  font-family: var(--font-serif);
+  font-size: 18px; font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+/* ─── EMPTY STATE ─── */
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: var(--charcoal4);
+}
+.empty-icon {
+  font-size: 48px; margin-bottom: 1rem;
+  display: block;
+}
+.empty-title {
+  font-family: var(--font-serif);
+  font-size: 20px; font-weight: 700;
+  color: var(--charcoal); margin-bottom: 8px;
+}
+.empty-desc { font-size: 14px; max-width: 300px; margin: 0 auto 1.5rem; }
+
+/* ─── TOAST ─── */
+.toast {
+  position: fixed; bottom: 2rem; right: 2rem;
+  background: var(--charcoal);
+  color: var(--parchment);
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 13.5px; font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  z-index: 500;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all .3s cubic-bezier(.34,1.56,.64,1);
+  display: flex; align-items: center; gap: 8px;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { border-left: 3px solid var(--amber); }
+.toast.error   { border-left: 3px solid var(--rust); }
+
+/* ─── DIVIDER ─── */
+.divider { height: 1px; background: var(--parchment2); margin: 1.5rem 0; }
+
+/* ─── LOADING ─── */
+.spinner {
+  width: 32px; height: 32px;
+  border: 3px solid var(--parchment2);
+  border-top-color: var(--amber);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  margin: 3rem auto;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── HERO BANNER ─── */
+.hero-banner {
+  background: var(--charcoal);
+  border-radius: var(--radius);
+  padding: 1.75rem 2rem;
+  margin-bottom: 1.5rem;
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem;
+}
+.hero-banner::before {
+  content: '"';
+  position: absolute;
+  font-family: var(--font-serif);
+  font-size: 200px; font-weight: 900;
+  color: rgba(245,158,11,.08);
+  right: -20px; top: -40px;
+  line-height: 1;
+}
+.hero-text {}
+.hero-eyebrow { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--amber); margin-bottom: 6px; }
+.hero-title { font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: #fff; line-height: 1.3; }
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fadeUp .35s ease both; }
+.fade-up:nth-child(1) { animation-delay: .04s; }
+.fade-up:nth-child(2) { animation-delay: .09s; }
+.fade-up:nth-child(3) { animation-delay: .14s; }
+.fade-up:nth-child(4) { animation-delay: .19s; }
+.fade-up:nth-child(5) { animation-delay: .24s; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 1100px) {
+  .main-layout { grid-template-columns: 200px 1fr; }
+  .sidebar-right { display: none; }
+}
+@media (max-width: 768px) {
+  .main-layout { grid-template-columns: 1fr; padding: 0 1rem; }
+  .sidebar-left { display: none; }
+  .nav-center { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="nav">
+    <div class="nav-brand" onclick="showScreen('home')">
+      <div class="nav-brand-icon">A</div>
+      <div>
+        <div class="nav-brand-name">Agora</div>
+        <div class="nav-brand-tagline">Community Forum</div>
+      </div>
+    </div>
+    <div class="nav-center">
+      <div class="search-wrap">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input class="search-input" id="searchInput" type="text" placeholder="Search discussions…" oninput="handleSearch(this.value)">
+      </div>
+    </div>
+    <div class="nav-right">
+      <div id="navGuest">
+        <button class="btn btn-ghost" onclick="openAuthModal('login')">Sign in</button>
+        <button class="btn btn-primary" onclick="openAuthModal('register')">Join Agora</button>
+      </div>
+      <div id="navUser" style="display:none; align-items:center; gap:10px;">
+        <button class="btn btn-amber" onclick="openNewThreadModal()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          New Thread
+        </button>
+        <div class="avatar" id="navAvatar" onclick="showScreen('profile')" title="Profile">U</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══ MAIN LAYOUT ═══ -->
+  <div class="main-layout">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar-left">
+      <p class="sidebar-section-title">Navigate</p>
+      <ul class="nav-menu">
+        <li class="nav-item active" onclick="showScreen('home'); setActiveNav(this)">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Home
+        </li>
+        <li class="nav-item" onclick="showScreen('profile'); setActiveNav(this)" id="sideProfileLink">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          My Profile
+        </li>
+      </ul>
+
+      <p class="sidebar-section-title">Categories</p>
+      <div id="categoriesList">
+        <div class="category-pill active" onclick="filterCategory('All', this)">All Topics <span class="category-count">—</span></div>
+        <div class="category-pill" onclick="filterCategory('Technology', this)">Technology <span class="category-count">—</span></div>
+        <div class="category-pill" onclick="filterCategory('Career', this)">Career <span class="category-count">—</span></div>
+        <div class="category-pill" onclick="filterCategory('Life', this)">Life <span class="category-count">—</span></div>
+        <div class="category-pill" onclick="filterCategory('Science', this)">Science <span class="category-count">—</span></div>
+        <div class="category-pill" onclick="filterCategory('Culture', this)">Culture <span class="category-count">—</span></div>
+        <div class="category-pill" onclick="filterCategory('General', this)">General <span class="category-count">—</span></div>
+      </div>
+    </aside>
+
+    <!-- CENTER FEED -->
+    <main>
+      <!-- HOME SCREEN -->
+      <div id="screenHome" class="screen active">
+        <div class="feed">
+          <!-- Hero Banner -->
+          <div class="hero-banner">
+            <div class="hero-text">
+              <div class="hero-eyebrow">Welcome to Agora</div>
+              <div class="hero-title">A space for thoughtful<br>conversations that matter</div>
+            </div>
+            <button class="btn btn-amber" onclick="openAuthModal('register')" id="heroCTA">Join the discussion</button>
+          </div>
+
+          <div class="feed-header">
+            <div>
+              <div class="feed-title" id="feedTitle">Latest Discussions</div>
+              <div class="feed-subtitle" id="feedSubtitle">What the community is talking about</div>
+            </div>
+            <div class="sort-tabs">
+              <button class="sort-tab active" onclick="setSort('newest', this)">Newest</button>
+              <button class="sort-tab" onclick="setSort('popular', this)">Popular</button>
+              <button class="sort-tab" onclick="setSort('views', this)">Trending</button>
+            </div>
+          </div>
+
+          <div id="threadList"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- THREAD DETAIL SCREEN -->
+      <div id="screenDetail" class="screen">
+        <div class="feed">
+          <div class="thread-detail-wrap">
+            <div class="detail-back" onclick="showScreen('home')">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              Back to discussions
+            </div>
+            <div id="threadDetailContent"><div class="spinner"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROFILE SCREEN -->
+      <div id="screenProfile" class="screen">
+        <div class="feed">
+          <div class="profile-wrap">
+            <div class="detail-back" onclick="showScreen('home')">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              Back to discussions
+            </div>
+            <div id="profileContent"><div class="spinner"></div></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="sidebar-right">
+      <div class="widget">
+        <div class="widget-title">🔥 Trending</div>
+        <div id="trendingList"><div class="spinner" style="width:24px;height:24px;border-width:2px;margin:1rem auto;"></div></div>
+      </div>
+      <div class="widget">
+        <div class="widget-title">📊 Forum Stats</div>
+        <div class="stat-row"><span class="stat-label">Threads</span><span class="stat-value" id="statThreads">—</span></div>
+        <div class="stat-row"><span class="stat-label">Members</span><span class="stat-value" id="statMembers">—</span></div>
+        <div class="stat-row"><span class="stat-label">Replies</span><span class="stat-value" id="statReplies">—</span></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- ═══ AUTH MODAL ═══ -->
+<div class="modal-overlay" id="authModal" onclick="closeAuthModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-brand">
+      <div class="modal-logo">A</div>
+      <div class="modal-title" id="authTitle">Welcome back</div>
+      <div class="modal-subtitle" id="authSubtitle">Sign in to continue the conversation</div>
+    </div>
+    <div class="error-msg" id="authError"></div>
+    <div id="loginForm">
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input class="form-input" id="loginEmail" type="email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="loginPassword" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" onclick="doLogin()">Sign In</button>
+      <div class="form-switch">Don't have an account? <a onclick="switchAuthMode('register')">Create one</a></div>
+    </div>
+    <div id="registerForm" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input class="form-input" id="regUsername" type="text" placeholder="yourname">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input class="form-input" id="regEmail" type="email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="regPassword" type="password" placeholder="Min. 6 characters">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Short Bio <span style="color:var(--charcoal4);font-weight:400">(optional)</span></label>
+        <textarea class="form-input" id="regBio" placeholder="Tell the community about yourself…" style="min-height:70px;resize:none;"></textarea>
+      </div>
+      <button class="btn btn-amber" style="width:100%;justify-content:center;padding:11px;" onclick="doRegister()">Create Account</button>
+      <div class="form-switch">Already a member? <a onclick="switchAuthMode('login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ NEW THREAD MODAL ═══ -->
+<div class="modal-overlay" id="threadModal" onclick="closeThreadModal(event)">
+  <div class="modal modal-wide" onclick="event.stopPropagation()" style="position:relative">
+    <div class="modal-header">
+      <div class="modal-header-title">Start a New Discussion</div>
+      <button class="modal-close" onclick="closeThreadModal()">✕</button>
+    </div>
+    <div class="error-msg" id="threadError"></div>
+    <div class="form-group">
+      <label class="form-label">Title</label>
+      <input class="form-input" id="threadTitle" type="text" placeholder="What would you like to discuss?">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category</label>
+      <select class="category-select" id="threadCategory">
+        <option value="Technology">Technology</option>
+        <option value="Career">Career</option>
+        <option value="Life">Life</option>
+        <option value="Science">Science</option>
+        <option value="Culture">Culture</option>
+        <option value="General">General</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Content</label>
+      <textarea class="form-input" id="threadContent" style="min-height:150px;" placeholder="Share your thoughts, questions, or ideas in detail…"></textarea>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeThreadModal()">Cancel</button>
+      <button class="btn btn-amber" onclick="createThread()">Publish Thread</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TOAST ═══ -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   AGORA — App State & API Layer
+============================================================ */
+const API = {
+  auth:    'api/auth.php',
+  threads: 'api/threads.php',
+  replies: 'api/replies.php',
+  profile: 'api/profile.php',
+};
+
+let state = {
+  user:     null,
+  threads:  [],
+  category: 'All',
+  sort:     'newest',
+  search:   '',
+};
+
+/* ─── UTIL ─── */
+function $(id) { return document.getElementById(id); }
+function showToast(msg, type='success') {
+  const t = $('toast');
+  t.innerHTML = (type==='success' ? '✓' : '✕') + ' ' + msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.className = 'toast', 3000);
+}
+
+function timeAgo(dateStr) {
+  const diff = (Date.now() - new Date(dateStr).getTime()) / 1000;
+  if (diff < 60) return 'just now';
+  if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+  if (diff < 86400) return Math.floor(diff/3600) + 'h ago';
+  if (diff < 604800) return Math.floor(diff/86400) + 'd ago';
+  return new Date(dateStr).toLocaleDateString('en', {month:'short',day:'numeric'});
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function api(endpoint, params={}, body=null) {
+  const url = endpoint + '?' + new URLSearchParams(params).toString();
+  const opts = { credentials: 'include', headers: {'Content-Type':'application/json'} };
+  if (body) { opts.method = 'POST'; opts.body = JSON.stringify(body); }
+  const res = await fetch(url, opts);
+  return res.json();
+}
+
+/* ─── AUTH ─── */
+async function checkAuth() {
+  const data = await api(API.auth, {action:'me'});
+  if (data.user) {
+    state.user = data.user;
+    updateNavUser();
+  }
+}
+
+function updateNavUser() {
+  if (state.user) {
+    $('navGuest').style.display  = 'none';
+    $('navUser').style.display   = 'flex';
+    $('navAvatar').textContent   = state.user.avatar_letter || state.user.username[0].toUpperCase();
+    $('heroCTA').style.display   = 'none';
+  } else {
+    $('navGuest').style.display  = 'flex';
+    $('navUser').style.display   = 'none';
+    $('heroCTA').style.display   = 'inline-flex';
+  }
+}
+
+async function doLogin() {
+  const email    = $('loginEmail').value.trim();
+  const password = $('loginPassword').value;
+  if (!email||!password) { showAuthError('Please fill all fields'); return; }
+  const data = await api(API.auth, {action:'login'}, {email, password});
+  if (data.error) { showAuthError(data.error); return; }
+  state.user = data.user;
+  updateNavUser();
+  closeAuthModal();
+  showToast('Welcome back, ' + data.user.username + '!');
+  loadThreads();
+}
+
+async function doRegister() {
+  const username = $('regUsername').value.trim();
+  const email    = $('regEmail').value.trim();
+  const password = $('regPassword').value;
+  const bio      = $('regBio').value.trim();
+  if (!username||!email||!password) { showAuthError('Please fill all required fields'); return; }
+  const data = await api(API.auth, {action:'register'}, {username, email, password, bio});
+  if (data.error) { showAuthError(data.error); return; }
+  state.user = data.user;
+  updateNavUser();
+  closeAuthModal();
+  showToast('Account created! Welcome to Agora 🎉');
+  loadThreads();
+}
+
+async function doLogout() {
+  await api(API.auth, {action:'logout'});
+  state.user = null;
+  updateNavUser();
+  showToast('Signed out', 'error');
+  showScreen('home');
+}
+
+function openAuthModal(mode='login') {
+  $('authModal').classList.add('open');
+  switchAuthMode(mode);
+}
+function closeAuthModal(e) {
+  if (!e || e.target===e.currentTarget) {
+    $('authModal').classList.remove('open');
+    $('authError').classList.remove('show');
+  }
+}
+function switchAuthMode(mode) {
+  const isLogin = mode === 'login';
+  $('loginForm').style.display    = isLogin ? 'block' : 'none';
+  $('registerForm').style.display = isLogin ? 'none' : 'block';
+  $('authTitle').textContent      = isLogin ? 'Welcome back' : 'Join Agora';
+  $('authSubtitle').textContent   = isLogin ? 'Sign in to continue the conversation' : 'Create your free account today';
+  $('authError').classList.remove('show');
+}
+function showAuthError(msg) {
+  const el = $('authError');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+/* ─── THREADS ─── */
+async function loadThreads() {
+  $('threadList').innerHTML = '<div class="spinner"></div>';
+  const data = await api(API.threads, {action:'list', category:state.category, sort:state.sort, search:state.search});
+  state.threads = data.threads || [];
+  renderThreadList();
+  loadTrending();
+}
+
+function renderThreadList() {
+  const list = $('threadList');
+  if (!state.threads.length) {
+    list.innerHTML = `<div class="empty-state">
+      <span class="empty-icon">💬</span>
+      <div class="empty-title">No threads found</div>
+      <div class="empty-desc">Be the first to start a discussion in this category.</div>
+      ${state.user ? '<button class="btn btn-amber" onclick="openNewThreadModal()">Start Discussion</button>' : ''}
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = state.threads.map((t,i) => `
+    <div class="thread-card fade-up" onclick="openThread(${t.id})" style="animation-delay:${i*0.06}s">
+      <div class="thread-meta-top">
+        <div class="thread-author">
+          <div class="avatar" style="width:28px;height:28px;font-size:11px;border:none">${escHtml(t.avatar_letter)}</div>
+          <span class="thread-author-name">${escHtml(t.username)}</span>
+          <span class="thread-author-time">· ${timeAgo(t.created_at)}</span>
+        </div>
+        <span class="thread-category-badge badge-${escHtml(t.category)}">${escHtml(t.category)}</span>
+      </div>
+      <div class="thread-title">${escHtml(t.title)}</div>
+      <div class="thread-excerpt">${escHtml(t.content)}</div>
+      <div class="thread-footer">
+        <button class="upvote-btn ${t.user_upvoted?'upvoted':''}" onclick="event.stopPropagation(); quickUpvote(${t.id}, this)">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          <span>${t.upvotes}</span>
+        </button>
+        <div class="thread-stat">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          ${t.reply_count} replies
+        </div>
+        <div class="thread-stat">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          ${t.views} views
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function quickUpvote(threadId, btn) {
+  if (!state.user) { openAuthModal('login'); return; }
+  const data = await api(API.threads, {action:'upvote'}, {thread_id: threadId});
+  if (data.error) { showToast(data.error, 'error'); return; }
+  btn.classList.toggle('upvoted', data.upvoted);
+  btn.querySelector('span').textContent = data.upvotes;
+}
+
+async function openThread(id) {
+  showScreen('detail');
+  $('threadDetailContent').innerHTML = '<div class="spinner"></div>';
+  const [tData, rData] = await Promise.all([
+    api(API.threads, {action:'get', id}),
+    api(API.replies, {action:'list', thread_id:id})
+  ]);
+  if (tData.error) { $('threadDetailContent').innerHTML = `<p style="color:var(--rust)">${tData.error}</p>`; return; }
+  renderThreadDetail(tData.thread, rData.replies || []);
+}
+
+function renderThreadDetail(t, replies) {
+  const replyHTML = replies.length
+    ? replies.map((r,i) => `
+      <div class="reply-card fade-up" style="animation-delay:${i*0.06}s">
+        <div class="reply-header">
+          <div class="reply-author">
+            <div class="avatar" style="width:30px;height:30px;font-size:12px;border:none">${escHtml(r.avatar_letter)}</div>
+            <div>
+              <div style="font-size:13px;font-weight:600">${escHtml(r.username)}</div>
+              <div style="font-size:11px;color:var(--charcoal4)">${timeAgo(r.created_at)}</div>
+            </div>
+          </div>
+          <button class="upvote-btn ${r.user_upvoted?'upvoted':''}" onclick="upvoteReply(${r.id}, this)">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            <span>${r.upvotes}</span>
+          </button>
+        </div>
+        <div class="reply-content">${escHtml(r.content)}</div>
+      </div>`
+    ).join('')
+    : `<div class="empty-state" style="padding:2rem">
+        <span class="empty-icon">🌱</span>
+        <div class="empty-title">No replies yet</div>
+        <div class="empty-desc">Be the first to share your thoughts on this topic.</div>
+      </div>`;
+
+  const replyFormHTML = state.user
+    ? `<div class="reply-form-wrap fade-up">
+        <div class="reply-form-title">💬 Share your thoughts</div>
+        <textarea class="reply-textarea" id="replyTextarea" placeholder="What do you think about this?"></textarea>
+        <div class="reply-form-footer">
+          <button class="btn btn-amber" onclick="submitReply(${t.id})">Post Reply</button>
+        </div>
+      </div>`
+    : `<div style="background:var(--parchment);border-radius:var(--radius);padding:1.25rem;margin-bottom:1.5rem;text-align:center;">
+        <p style="font-size:14px;color:var(--charcoal4);margin-bottom:10px">Join the conversation</p>
+        <button class="btn btn-amber" onclick="openAuthModal('login')">Sign in to reply</button>
+      </div>`;
+
+  $('threadDetailContent').innerHTML = `
+    <div class="detail-header fade-up">
+      <div class="detail-category-badge"><span class="thread-category-badge badge-${escHtml(t.category)}">${escHtml(t.category)}</span></div>
+      <div class="detail-title">${escHtml(t.title)}</div>
+      <div class="detail-meta">
+        <div class="avatar" style="width:32px;height:32px;font-size:13px;border:none">${escHtml(t.avatar_letter)}</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--charcoal)">${escHtml(t.username)}</div>
+          <div style="font-size:12px;color:var(--charcoal4)">${timeAgo(t.created_at)}</div>
+        </div>
+        <div class="thread-stat" style="margin-left:auto">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          ${t.views} views
+        </div>
+      </div>
+      <div class="detail-content">${escHtml(t.content)}</div>
+      <div class="detail-actions">
+        <button class="upvote-btn ${t.user_upvoted?'upvoted':''}" id="detailUpvoteBtn" onclick="upvoteThread(${t.id})">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          <span id="detailUpvoteCount">${t.upvotes}</span> Upvotes
+        </button>
+        <div class="thread-stat">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          ${t.reply_count} replies
+        </div>
+      </div>
+    </div>
+
+    <div class="replies-section">
+      <div class="replies-header">
+        <div class="replies-title">Replies (${t.reply_count})</div>
+      </div>
+      ${replyFormHTML}
+      <div id="repliesContainer">${replyHTML}</div>
+    </div>
+  `;
+}
+
+async function upvoteThread(id) {
+  if (!state.user) { openAuthModal('login'); return; }
+  const data = await api(API.threads, {action:'upvote'}, {thread_id: id});
+  if (data.error) { showToast(data.error,'error'); return; }
+  const btn = $('detailUpvoteBtn');
+  btn.classList.toggle('upvoted', data.upvoted);
+  $('detailUpvoteCount').textContent = data.upvotes;
+}
+
+async function upvoteReply(replyId, btn) {
+  if (!state.user) { openAuthModal('login'); return; }
+  const data = await api(API.replies, {action:'upvote'}, {reply_id: replyId});
+  if (data.error) { showToast(data.error,'error'); return; }
+  btn.classList.toggle('upvoted', data.upvoted);
+  btn.querySelector('span').textContent = data.upvotes;
+}
+
+async function submitReply(threadId) {
+  const content = $('replyTextarea').value.trim();
+  if (!content) { showToast('Please write something first','error'); return; }
+  const data = await api(API.replies, {action:'create'}, {thread_id: threadId, content});
+  if (data.error) { showToast(data.error,'error'); return; }
+  $('replyTextarea').value = '';
+  const r = data.reply;
+  const div = document.createElement('div');
+  div.className = 'reply-card fade-up';
+  div.innerHTML = `
+    <div class="reply-header">
+      <div class="reply-author">
+        <div class="avatar" style="width:30px;height:30px;font-size:12px;border:none">${escHtml(r.avatar_letter)}</div>
+        <div>
+          <div style="font-size:13px;font-weight:600">${escHtml(r.username)}</div>
+          <div style="font-size:11px;color:var(--charcoal4)">just now</div>
+        </div>
+      </div>
+      <button class="upvote-btn" onclick="upvoteReply(${r.id}, this)">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        <span>0</span>
+      </button>
+    </div>
+    <div class="reply-content">${escHtml(r.content)}</div>
+  `;
+  const container = $('repliesContainer');
+  // Remove empty state if present
+  const empty = container.querySelector('.empty-state');
+  if (empty) empty.remove();
+  container.appendChild(div);
+  showToast('Reply posted!');
+}
+
+/* ─── NEW THREAD ─── */
+function openNewThreadModal() {
+  if (!state.user) { openAuthModal('login'); return; }
+  $('threadModal').classList.add('open');
+  $('threadTitle').value = '';
+  $('threadContent').value = '';
+  $('threadError').classList.remove('show');
+}
+function closeThreadModal(e) {
+  if (!e || e.target===e.currentTarget) $('threadModal').classList.remove('open');
+}
+async function createThread() {
+  const title    = $('threadTitle').value.trim();
+  const content  = $('threadContent').value.trim();
+  const category = $('threadCategory').value;
+  if (!title||!content) {
+    $('threadError').textContent = 'Title and content are required.';
+    $('threadError').classList.add('show');
+    return;
+  }
+  const data = await api(API.threads, {action:'create'}, {title, content, category});
+  if (data.error) { $('threadError').textContent = data.error; $('threadError').classList.add('show'); return; }
+  closeThreadModal();
+  showToast('Thread published!');
+  await loadThreads();
+  openThread(data.thread_id);
+}
+
+/* ─── PROFILE ─── */
+async function loadProfile() {
+  if (!state.user) { showScreen('home'); openAuthModal('login'); return; }
+  $('profileContent').innerHTML = '<div class="spinner"></div>';
+  const data = await api(API.profile, {action:'get', user_id: state.user.id});
+  if (data.error) return;
+  const u = data.user, s = data.stats, threads = data.threads;
+
+  const threadItems = threads.length ? threads.map(t => `
+    <div class="thread-card" onclick="openThread(${t.id})" style="margin-bottom:.75rem">
+      <div class="thread-title" style="font-size:16px">${escHtml(t.title)}</div>
+      <div class="thread-footer" style="margin-top:8px">
+        <span class="thread-category-badge badge-${escHtml(t.category)}">${escHtml(t.category)}</span>
+        <div class="thread-stat"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>${t.upvotes}</div>
+        <div class="thread-stat"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>${t.reply_count}</div>
+        <span style="margin-left:auto;font-size:12px;color:var(--charcoal4)">${timeAgo(t.created_at)}</span>
+      </div>
+    </div>`
+  ).join('') : `<div class="empty-state" style="padding:2rem"><span class="empty-icon">✍️</span><div class="empty-title">No threads yet</div><div class="empty-desc">Start your first discussion!</div></div>`;
+
+  $('profileContent').innerHTML = `
+    <div class="profile-hero fade-up">
+      <div class="avatar xl">${escHtml(u.avatar_letter)}</div>
+      <div class="profile-info">
+        <div class="profile-name">${escHtml(u.username)}</div>
+        <div class="profile-email">${escHtml(u.email)}</div>
+        ${u.bio ? `<div class="profile-bio">${escHtml(u.bio)}</div>` : ''}
+      </div>
+      <button class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.3)" onclick="doLogout()">Sign out</button>
+    </div>
+    <div class="profile-stats fade-up">
+      <div class="profile-stat-card">
+        <div class="profile-stat-num">${s.threads}</div>
+        <div class="profile-stat-label">Threads</div>
+      </div>
+      <div class="profile-stat-card">
+        <div class="profile-stat-num">${s.replies}</div>
+        <div class="profile-stat-label">Replies</div>
+      </div>
+      <div class="profile-stat-card">
+        <div class="profile-stat-num">${s.upvotes}</div>
+        <div class="profile-stat-label">Upvotes received</div>
+      </div>
+    </div>
+    <div class="profile-threads-title">Recent Threads</div>
+    ${threadItems}
+  `;
+}
+
+/* ─── TRENDING & STATS ─── */
+async function loadTrending() {
+  const data = await api(API.threads, {action:'list', sort:'popular'});
+  const top  = (data.threads || []).slice(0, 5);
+  $('trendingList').innerHTML = top.map((t,i) => `
+    <div class="trending-thread" onclick="openThread(${t.id})">
+      <div class="trending-num">0${i+1}</div>
+      <div>
+        <div class="trending-title">${escHtml(t.title)}</div>
+        <div class="trending-meta">↑ ${t.upvotes} · ${t.reply_count} replies</div>
+      </div>
+    </div>`
+  ).join('') || '<p style="color:var(--charcoal4);font-size:13px">No data yet</p>';
+
+  // Stats from same data
+  const all = data.threads || [];
+  $('statThreads').textContent  = all.length;
+  $('statReplies').textContent  = all.reduce((a,t) => a + parseInt(t.reply_count||0), 0);
+  $('statMembers').textContent  = [...new Set(all.map(t=>t.user_id))].length;
+}
+
+/* ─── NAVIGATION ─── */
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $('screen' + name.charAt(0).toUpperCase() + name.slice(1)).classList.add('active');
+  if (name === 'home') loadThreads();
+  if (name === 'profile') loadProfile();
+  window.scrollTo(0,0);
+}
+
+function setActiveNav(el) {
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function filterCategory(cat, el) {
+  state.category = cat;
+  document.querySelectorAll('.category-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  $('feedTitle').textContent    = cat === 'All' ? 'Latest Discussions' : cat;
+  $('feedSubtitle').textContent = cat === 'All' ? 'What the community is talking about' : `Threads tagged with "${cat}"`;
+  loadThreads();
+}
+
+function setSort(sort, btn) {
+  state.sort = sort;
+  document.querySelectorAll('.sort-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  loadThreads();
+}
+
+let searchTimer;
+function handleSearch(val) {
+  clearTimeout(searchTimer);
+  state.search = val;
+  searchTimer = setTimeout(loadThreads, 350);
+}
+
+/* ─── INIT ─── */
+(async () => {
+  await checkAuth();
+  await loadThreads();
+})();
+</script>
+</body>
+</html>
